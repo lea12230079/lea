@@ -1,0 +1,236 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(QuizApp());
+}
+
+class QuizApp extends StatefulWidget {
+  @override
+  _QuizAppState createState() => _QuizAppState();
+}
+
+class _QuizAppState extends State<QuizApp> {
+  // -------------------------------------------
+  // OFFLINE COMPUTER8 SCIENCE QUIZ QUESTIONS
+  // -------------------------------------------
+  final List<Map<String, dynamic>> questions = [
+    {
+      "question": "What does CPU stand for?",
+      "options": [
+        "Central Processing Unit",
+        "Computer Personal Unit",
+        "Core Programming Utility"
+      ],
+      "answer": "Central Processing Unit"
+    },
+    {
+      "question": "Which data structure uses FIFO?",
+      "options": ["Stack", "Queue", "Graph"],
+      "answer": "Queue"
+    },
+    {
+      "question": "Which language is used for Flutter?",
+      "options": ["Java", "Dart", "Kotlin"],
+      "answer": "Dart"
+    },
+    {
+      "question": "What does RAM stand for?",
+      "options": [
+        "Random Access Memory",
+        "Read Access Mode",
+        "Rapid Access Machine"
+      ],
+      "answer": "Random Access Memory"
+    },
+    {
+      "question": "Which sorting algorithm has O(n log n) time complexity?",
+      "options": ["Bubble Sort", "Merge Sort", "Insertion Sort"],
+      "answer": "Merge Sort"
+    },
+    {
+      "question": "Which protocol is used to send emails?",
+      "options": ["HTTP", "SMTP", "FTP"],
+      "answer": "SMTP"
+    },
+    {
+      "question": "Binary of decimal number 8?",
+      "options": ["1000", "0100", "1100"],
+      "answer": "1000"
+    },
+    {
+      "question": "Which of the following is NOT an operating system?",
+      "options": ["Linux", "Windows", "Python"],
+      "answer": "Python"
+    },
+    {
+      "question": "What does SQL stand for?",
+      "options": [
+        "Structure Query Logic",
+        "Structured Query Language",
+        "Systematic Question Language"
+      ],
+      "answer": "Structured Query Language"
+    },
+    {
+      "question": "Which network topology connects each node to every other?",
+      "options": ["Star", "Bus", "Mesh"],
+      "answer": "Mesh"
+    },
+    {
+      "question": "Which component stores permanent data?",
+      "options": ["RAM", "Hard Drive", "Cache"],
+      "answer": "Hard Drive"
+    },
+    {
+      "question": "Which programming paradigm does Python support?",
+      "options": ["Object-Oriented", "Procedural", "Both"],
+      "answer": "Both"
+    },
+    {
+      "question": "Which algorithm finds the shortest path in a graph?",
+      "options": ["Dijkstra's Algorithm", "DFS", "Merge Sort"],
+      "answer": "Dijkstra's Algorithm"
+    },
+    {
+      "question": "Which of the following is a cybersecurity threat?",
+      "options": ["Firewall", "Malware", "Router"],
+      "answer": "Malware"
+    },
+    {
+      "question": "Which device forwards data packets between networks?",
+      "options": ["Switch", "Router", "Modem"],
+      "answer": "Router"
+    },
+  ];
+
+  int currentIndex = 0;
+  int score = 0;
+  bool answered = false;
+  String selectedOption = "";
+
+  // Handle answer selection
+  void checkAnswer(String option) {
+    if (!answered) {
+      setState(() {
+        selectedOption = option;
+        answered = true;
+
+        if (option == questions[currentIndex]["answer"]) {
+          score++;
+        }
+      });
+    }
+  }
+
+  // Next question or finish
+  void nextQuestion() {
+    if (currentIndex < questions.length - 1) {
+      setState(() {
+        currentIndex++;
+        answered = false;
+        selectedOption = "";
+      });
+    } else {
+      showDialog(
+        context: context,
+        builder: (_) => AlertDialog(
+          title: Text("Quiz Completed!"),
+          content: Text("Your Score: $score / ${questions.length}"),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+                resetQuiz();
+              },
+              child: Text("Restart"),
+            )
+          ],
+        ),
+      );
+    }
+  }
+
+  void resetQuiz() {
+    setState(() {
+      currentIndex = 0;
+      score = 0;
+      answered = false;
+      selectedOption = "";
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    var q = questions[currentIndex];
+
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Scaffold(
+        appBar: AppBar(
+          title: Text("Offline CS Quiz"),
+          backgroundColor: Colors.blue,
+        ),
+        body: Padding(
+          padding: EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Question number
+              Text(
+                "Question ${currentIndex + 1} / ${questions.length}",
+                style: TextStyle(fontSize: 20),
+              ),
+              SizedBox(height: 10),
+
+              // Question text
+              Text(
+                q["question"],
+                style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
+              ),
+              SizedBox(height: 20),
+
+              // Options
+              ...q["options"].map<Widget>((option) {
+                bool isCorrect = option == q["answer"];
+                bool isSelected = option == selectedOption;
+
+                return GestureDetector(
+                  onTap: () => checkAnswer(option),
+                  child: Container(
+                    margin: EdgeInsets.symmetric(vertical: 8),
+                    padding: EdgeInsets.all(15),
+                    decoration: BoxDecoration(
+                      color: answered
+                          ? isSelected
+                              ? (isCorrect ? Colors.green : Colors.red)
+                              : Colors.white
+                          : Colors.white,
+                      border: Border.all(color: Colors.black26),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      option,
+                      style: TextStyle(fontSize: 20),
+                    ),
+                  ),
+                );
+              }).toList(),
+
+              Spacer(),
+
+              // Next / Finish button
+              Center(
+                child: ElevatedButton(
+                  onPressed: answered ? nextQuestion : null,
+                  child: Text(
+                    currentIndex < questions.length - 1 ? "Next" : "Finish",
+                  ),
+                ),
+              )
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
